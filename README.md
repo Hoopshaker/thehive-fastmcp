@@ -15,7 +15,7 @@ Le serveur s'appuie exclusivement sur des variables d'environnement pour sa conf
 | `THEHIVE_VERIFY_SSL` | Activer ou désactiver la vérification du certificat SSL. Utile en environnement auto-hébergé. | Non | `true` |
 | `THEHIVE_ORG` | Nom de l'organisation cible (ajoute le header `X-Organisation`). | Non | - |
 | `THEHIVE_MARK_UNTRUSTED` | Encadre les champs de texte libre renvoyés par TheHive (`description`, `summary`, `message`, `content`) entre `[UNTRUSTED_DATA]` et `[/UNTRUSTED_DATA]`, contre l'injection d'instructions. | Non | `true` |
-| `THEHIVE_ALLOW_CLOSE` | Autorise la clôture par l'agent : `status`/`summary` dans `update_case`, statut final ou `stage=Closed` dans `update_alert`. Désactivé par défaut : la clôture reste à un analyste. | Non | `false` |
+| `THEHIVE_ALLOW_CLOSE` | Autorise la clôture par l'agent : `status`/`summary`/`impact_status` dans `update_case`, statut final ou `stage=Closed` dans `update_alert`. Désactivé par défaut : la clôture reste à un analyste. | Non | `false` |
 
 ---
 
@@ -88,7 +88,7 @@ Une fois connecté, le serveur MCP expose les outils suivants :
 *   `create_case(title, description, severity, tags, tlp, pap, flag)` : Crée un nouveau dossier d'incident vide.
 *   `create_case_from_alert(alert_id, case_template, title, tags)` : Promeut une alerte en dossier (« Create case from alert »), avec un modèle de case optionnel dont les tâches sont créées. Les `tags` sont ajoutés à ceux hérités. Refuse une alerte déjà rattachée ou un modèle inconnu, sans rien créer.
 *   `search_cases(title, severity, tags, status, sort, created_after, created_before, query, open_only, limit)` : Recherche des dossiers. `open_only=true` exclut les dossiers au stage `Closed`.
-*   `update_case(case_id, title, description, tags, severity, status, summary)` : Mise à jour partielle. `status` et `summary` sont refusés sauf si `THEHIVE_ALLOW_CLOSE=true`.
+*   `update_case(case_id, title, description, tags, severity, status, summary, impact_status, assignee)` : Mise à jour partielle (titre, sévérité, tags, assigné). La clôture (`status`, `summary`, `impact_status`) est refusée sauf si `THEHIVE_ALLOW_CLOSE=true`.
 *   `add_case_comment(case_id, message)` : Ajoute un commentaire Markdown dans l'onglet Commentaires du dossier.
 
 ### 🚨 Alerts (Alertes de sécurité)
@@ -120,6 +120,7 @@ Les alertes contiennent du texte écrit par des tiers (corps d'e-mails de phishi
 ### 📋 Tasks & Logs (Tâches d'investigation)
 *   `create_task(case_id, title, description, group, assignee)` : Ajoute une tâche à accomplir dans un dossier d'incident.
 *   `get_case_tasks(case_id, limit)` : Liste les tâches d'un dossier.
+*   `update_task(task_id, status, title, description, group, assignee)` : Met à jour une tâche d'investigation (ex: clôture avec `status="Completed"` ou `"Cancel"`, réassignation).
 *   `add_task_log(task_id, message)` : Ajoute une note de progression ou un compte-rendu textuel à une tâche.
 
 ---
