@@ -154,7 +154,9 @@ def update_case(
     tags: Optional[List[str]] = None,
     severity: Optional[int] = None,
     status: Optional[str] = None,
-    summary: Optional[str] = None
+    summary: Optional[str] = None,
+    impact_status: Optional[str] = None,
+    assignee: Optional[str] = None
 ) -> Dict[str, Any]:
     """
     Partially update an existing Case (Incident) in TheHive. Only the provided fields are changed.
@@ -168,9 +170,11 @@ def update_case(
         status (str, optional): New status of the Case. Refused unless the server runs with
             THEHIVE_ALLOW_CLOSE=true: closing a case is left to a human analyst.
         summary (str, optional): Closure justification (supports Markdown). Same restriction as status.
+        impact_status (str, optional): Impact status of the Case ("NotApplicable", "NoImpact", "WithImpact").
+        assignee (str, optional): Email or login of the user assigned to this Case.
     """
-    if not allow_close() and (status is not None or summary is not None):
-        return {"error": "Changing a case status or closure summary is disabled on this server "
+    if not allow_close() and (status is not None or summary is not None or impact_status is not None):
+        return {"error": "Changing a case status, impact or closure summary is disabled on this server "
                          "(THEHIVE_ALLOW_CLOSE=false). Closing a case is left to a human analyst: "
                          "use add_case_comment to give your conclusion."}
     client = get_client()
@@ -181,7 +185,9 @@ def update_case(
         tags=tags,
         status=status,
         summary=summary,
-        severity=severity
+        severity=severity,
+        impact_status=impact_status,
+        assignee=assignee
     )
 
 @thehive_tool
@@ -518,6 +524,36 @@ def get_case_tasks(
         created_before=created_before,
         query=query,
         limit=limit
+    )
+
+@thehive_tool
+def update_task(
+    task_id: str,
+    status: Optional[str] = None,
+    title: Optional[str] = None,
+    description: Optional[str] = None,
+    group: Optional[str] = None,
+    assignee: Optional[str] = None
+) -> Dict[str, Any]:
+    """
+    Partially update an existing Task in TheHive (e.g. to close it with status="Completed").
+    
+    Args:
+        task_id (str): The unique ID of the Task (starts with '~').
+        status (str, optional): New status of the task ("Waiting", "InProgress", "Completed", "Cancel").
+        title (str, optional): New title of the task.
+        description (str, optional): Updated description of the task.
+        group (str, optional): Group category for the task.
+        assignee (str, optional): Email or login of the user assigned to this task.
+    """
+    client = get_client()
+    return client.update_task(
+        task_id=task_id,
+        status=status,
+        title=title,
+        description=description,
+        group=group,
+        assignee=assignee
     )
 
 @thehive_tool

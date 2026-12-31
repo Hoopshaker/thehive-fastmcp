@@ -244,7 +244,9 @@ class TheHiveClient:
         severity: Optional[int] = None,
         title: Optional[str] = None,
         description: Optional[str] = None,
-        tags: Optional[List[str]] = None
+        tags: Optional[List[str]] = None,
+        impact_status: Optional[str] = None,
+        assignee: Optional[str] = None
     ) -> Dict[str, Any]:
         payload = {}
         if title is not None:
@@ -259,6 +261,10 @@ class TheHiveClient:
             payload["summary"] = summary
         if severity is not None:
             payload["severity"] = severity
+        if impact_status is not None:
+            payload["impactStatus"] = impact_status
+        if assignee is not None:
+            payload["assignee"] = assignee
             
         return self._patch(f"/api/v1/case/{case_id}", json_data=payload)
 
@@ -521,6 +527,29 @@ class TheHiveClient:
             "message": message
         }
         return self._post(f"/api/v1/task/{task_id}/log", json_data=payload)
+
+    def update_task(
+        self,
+        task_id: str,
+        status: Optional[str] = None,
+        title: Optional[str] = None,
+        description: Optional[str] = None,
+        group: Optional[str] = None,
+        assignee: Optional[str] = None
+    ) -> Dict[str, Any]:
+        payload = {}
+        if status is not None:
+            payload["status"] = status
+        if title is not None:
+            payload["title"] = title
+        if description is not None:
+            payload["description"] = description
+        if group is not None:
+            payload["group"] = group
+        if assignee is not None:
+            payload["assignee"] = assignee
+
+        return self._patch(f"/api/v1/task/{task_id}", json_data=payload)
 
     # --- Read-only helpers (comments, logs, templates, similarity, generic search) ---
     def _list_children(
